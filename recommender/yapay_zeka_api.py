@@ -15,9 +15,11 @@ import pyodbc
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-MODEL_FILE = Path(os.getenv("LIGHTFM_MODEL_FILE", "yapay_zeka_modeli.pkl"))
-DATASET_FILE = Path(os.getenv("LIGHTFM_DATASET_FILE", "veri_haritasi.pkl"))
-METADATA_FILE = Path(os.getenv("LIGHTFM_METADATA_FILE", "model_metadata.json"))
+BASE_DIR = Path(__file__).resolve().parent
+
+MODEL_FILE = Path(os.getenv("LIGHTFM_MODEL_FILE", str(BASE_DIR / "yapay_zeka_modeli.pkl")))
+DATASET_FILE = Path(os.getenv("LIGHTFM_DATASET_FILE", str(BASE_DIR / "veri_haritasi.pkl")))
+METADATA_FILE = Path(os.getenv("LIGHTFM_METADATA_FILE", str(BASE_DIR / "model_metadata.json")))
 SQL_CONNECTION = os.getenv(
     "LIGHTFM_SQL_CONNECTION",
     r"Driver={ODBC Driver 17 for SQL Server};Server=localhost\SQLEXPRESS;Database=PauMarketDb;Trusted_Connection=yes;",

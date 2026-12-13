@@ -257,11 +257,13 @@ const Navbar = () => {
                                     aria-expanded={profileOpen}
                                 >
                                     {user?.profilePhotoUrl ? (
-                                        <img
-                                            src={user.profilePhotoUrl}
-                                            alt={`${user?.name || 'Kullanıcı'} profil fotoğrafı`}
-                                            className="w-8 h-8 rounded-full object-cover shadow-sm"
-                                        />
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 shadow-sm">
+                                            <img
+                                                src={user.profilePhotoUrl}
+                                                alt={`${user?.name || 'Kullanıcı'} profil fotoğrafı`}
+                                                className="block max-h-full max-w-full object-contain object-center"
+                                            />
+                                        </span>
                                     ) : (
                                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
                                             {initials}
@@ -439,11 +441,13 @@ const Navbar = () => {
                                         {/* User info pill */}
                                         <div className="flex items-center gap-3 px-3 py-2 bg-blue-50 rounded-xl mb-2">
                                             {user?.profilePhotoUrl ? (
-                                                <img
-                                                    src={user.profilePhotoUrl}
-                                                    alt={`${user?.name || 'Kullanıcı'} profil fotoğrafı`}
-                                                    className="w-9 h-9 rounded-full object-cover flex-shrink-0"
-                                                />
+                                                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100">
+                                                    <img
+                                                        src={user.profilePhotoUrl}
+                                                        alt={`${user?.name || 'Kullanıcı'} profil fotoğrafı`}
+                                                        className="block max-h-full max-w-full object-contain object-center"
+                                                    />
+                                                </span>
                                             ) : (
                                                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                                                     {initials}

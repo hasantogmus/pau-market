@@ -6,6 +6,8 @@ __pycache__/
 *.csv
 *.tmp
 *.pkl
+*_log.txt
+*.log
 model_backups/
 retrain_logs/
 ~$*.pptx

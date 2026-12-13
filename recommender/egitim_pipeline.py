@@ -14,16 +14,18 @@ import pyodbc
 from lightfm import LightFM
 from lightfm.data import Dataset
 
+BASE_DIR = Path(__file__).resolve().parent
+
 CONN_STR = os.getenv(
     "LIGHTFM_SQL_CONNECTION",
     r"Driver={ODBC Driver 17 for SQL Server};Server=127.0.0.1,1433;Database=PauMarketDb;Trusted_Connection=yes;",
 )
-MODEL_FILE = Path(os.getenv("LIGHTFM_MODEL_FILE", "yapay_zeka_modeli.pkl"))
-DATASET_FILE = Path(os.getenv("LIGHTFM_DATASET_FILE", "veri_haritasi.pkl"))
-METADATA_FILE = Path(os.getenv("LIGHTFM_METADATA_FILE", "model_metadata.json"))
+MODEL_FILE = Path(os.getenv("LIGHTFM_MODEL_FILE", str(BASE_DIR / "yapay_zeka_modeli.pkl")))
+DATASET_FILE = Path(os.getenv("LIGHTFM_DATASET_FILE", str(BASE_DIR / "veri_haritasi.pkl")))
+METADATA_FILE = Path(os.getenv("LIGHTFM_METADATA_FILE", str(BASE_DIR / "model_metadata.json")))
 RELOAD_URL = os.getenv("LIGHTFM_RELOAD_URL", "http://127.0.0.1:8000/admin/reload-model")
 RELOAD_TOKEN = os.getenv("LIGHTFM_RELOAD_TOKEN")
-BACKUP_DIR = Path(os.getenv("LIGHTFM_BACKUP_DIR", "model_backups"))
+BACKUP_DIR = Path(os.getenv("LIGHTFM_BACKUP_DIR", str(BASE_DIR / "model_backups")))
 LIGHTFM_LOSS = os.getenv("LIGHTFM_LOSS", "logistic")
 LIGHTFM_COMPONENTS = int(os.getenv("LIGHTFM_COMPONENTS", "30"))
 LIGHTFM_LEARNING_RATE = float(os.getenv("LIGHTFM_LEARNING_RATE", "0.05"))
@@ -105,7 +107,7 @@ def build_metadata(
         "components": LIGHTFM_COMPONENTS,
         "model_file": str(MODEL_FILE),
         "dataset_file": str(DATASET_FILE),
-        "pipeline": "egitim_pipeline.py",
+        "pipeline": "recommender/egitim_pipeline.py",
     }
 
 

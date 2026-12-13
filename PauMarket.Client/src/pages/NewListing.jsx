@@ -257,9 +257,9 @@ const ImageDropzone = ({ images, onFilesAdded, onRemove, onLimitExceeded, onMove
                                     opacity: draggedImageId === item.id ? 0.55 : 1,
                                     scale: draggedImageId === item.id ? 0.97 : 1,
                                 }}
-                                className="relative w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-xl overflow-hidden border-2 border-gray-200 shadow-sm group cursor-grab active:cursor-grabbing bg-white"
+                                className="relative flex w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 items-center justify-center rounded-xl overflow-hidden border-2 border-gray-200 shadow-sm group cursor-grab active:cursor-grabbing bg-white"
                             >
-                                <img src={item.preview} alt={`Görsel ${idx + 1}`} draggable={false} className="w-full h-full object-cover pointer-events-none" />
+                                <img src={item.preview} alt={`Görsel ${idx + 1}`} draggable={false} className="block max-h-full max-w-full object-contain object-center pointer-events-none" />
                                 <button
                                     type="button"
                                     onClick={() => onRemove(idx)}

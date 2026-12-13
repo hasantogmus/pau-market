@@ -45,6 +45,17 @@ const CONDITIONS = ['Sıfır', 'Az Kullanılmış', 'Çok Kullanılmış'];
 const SEARCH_PAGE_SIZE = 200;
 const MAX_SEARCH_CATALOG_PAGES = 10;
 
+const getCategoryFromParams = (params) => {
+    const category = params.get('category');
+    return CATEGORIES.some((item) => item.label === category) ? category : 'Tümü';
+};
+
+const getConditionsFromParams = (params) =>
+    (params.get('conditions') || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => CONDITIONS.includes(item));
+
 const mergeListingsById = (...listingGroups) =>
     Array.from(
         new Map(
@@ -82,7 +93,7 @@ const loadListingPages = async (params = {}, maxPages = MAX_SEARCH_CATALOG_PAGES
 
 const loadListingCandidates = async (searchTerm) => {
     if (!searchTerm) {
-        return listingService.getAllListings({ pageSize: 50 });
+        return loadListingPages({}, MAX_SEARCH_CATALOG_PAGES);
     }
 
     const catalogPromise = loadListingPages({}, MAX_SEARCH_CATALOG_PAGES);
@@ -281,7 +292,14 @@ const Hero = ({ listings, isLoading, searchTerm, compact = false }) => {
         <section className="relative w-full overflow-hidden border-b border-indigo-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50">
             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-blue-100/50 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-indigo-100/60 blur-3xl pointer-events-none" />
-            <div className="absolute left-10 top-24 hidden h-28 w-28 rounded-full border border-blue-200/70 md:block" />
+            <div className="pointer-events-none absolute left-4 top-14 hidden h-36 w-36 items-center justify-center overflow-hidden rounded-full border border-blue-200/70 bg-white/85 p-1.5 shadow-[0_24px_60px_-34px_rgba(37,99,235,0.8)] backdrop-blur-sm md:flex lg:left-8 lg:top-16 lg:h-44 lg:w-44">
+                <img
+                    src="/campus-trade-illustration.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full rounded-full object-contain object-center"
+                />
+            </div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 flex flex-col md:flex-row items-center gap-12">
                 {/* Text */}
                 <motion.div
@@ -369,11 +387,11 @@ const Hero = ({ listings, isLoading, searchTerm, compact = false }) => {
                             {/* Back card */}
                             <motion.div
                                 className="absolute z-10 bg-white p-4 rounded-2xl shadow-xl w-48 sm:w-64 -rotate-12 -translate-x-12 sm:-translate-x-24 border border-gray-100"
-                                animate={{ y: [0, -10, 0] }}
-                                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
+                                animate={{ x: [-10, -26, -10], y: [0, -10, 0], rotate: [-12, -15, -12] }}
+                                transition={{ repeat: Infinity, duration: 5.6, ease: 'easeInOut' }}
                             >
                                 <div className="w-full h-32 bg-indigo-50 rounded-lg mb-3 overflow-hidden flex items-center justify-center border border-indigo-100/50">
-                                    {c1.imageUrl ? <img src={c1.imageUrl} alt={c1.title} className="w-full h-full object-cover" /> : <ImageOff className="w-8 h-8 text-indigo-200" />}
+                                    {c1.imageUrl ? <img src={c1.imageUrl} alt={c1.title} className="block max-h-full max-w-full object-contain object-center" /> : <ImageOff className="w-8 h-8 text-indigo-200" />}
                                 </div>
                                 <div className="text-xs font-semibold text-gray-700 truncate mb-1">{c1.title}</div>
                                 <div className="flex justify-between items-center">
@@ -385,14 +403,14 @@ const Hero = ({ listings, isLoading, searchTerm, compact = false }) => {
                             {/* Main card */}
                             <motion.div
                                 className="absolute z-30 bg-white p-5 rounded-2xl shadow-2xl shadow-indigo-200/50 w-56 sm:w-72 border border-gray-100"
-                                animate={{ y: [0, -15, 0] }}
-                                transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 0.5 }}
+                                animate={{ x: [0, 14, 0], y: [0, -15, 0], rotate: [0, 1.5, 0] }}
+                                transition={{ repeat: Infinity, duration: 6.4, ease: 'easeInOut', delay: 0.35 }}
                             >
                                 <div className="absolute top-4 right-4 bg-white/80 p-1.5 rounded-full shadow-sm backdrop-blur-sm z-20">
                                     <Heart className="w-5 h-5 text-red-500 fill-red-500" />
                                 </div>
                                 <div className="w-full h-40 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl mb-4 overflow-hidden flex items-center justify-center">
-                                    {c2.imageUrl ? <img src={c2.imageUrl} alt={c2.title} className="w-full h-full object-cover" /> : <span className="font-bold text-indigo-400 text-center px-4">{c2.title}</span>}
+                                    {c2.imageUrl ? <img src={c2.imageUrl} alt={c2.title} className="block max-h-full max-w-full object-contain object-center" /> : <span className="font-bold text-indigo-400 text-center px-4">{c2.title}</span>}
                                 </div>
                                 <h3 className="font-bold text-gray-900 truncate">{c2.title}</h3>
                                 <p className="text-xs text-gray-500 mt-1 mb-4 truncate">{c2.description ?? 'Harika bir ürün.'}</p>
@@ -405,11 +423,11 @@ const Hero = ({ listings, isLoading, searchTerm, compact = false }) => {
                             {/* Small right card */}
                             <motion.div
                                 className="absolute z-20 bg-white p-3 rounded-2xl shadow-lg w-40 sm:w-56 rotate-[8deg] translate-x-16 sm:translate-x-32 translate-y-12 border border-gray-100"
-                                animate={{ y: [0, -8, 0] }}
-                                transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut', delay: 1 }}
+                                animate={{ x: [12, 30, 12], y: [12, 2, 12], rotate: [8, 11, 8] }}
+                                transition={{ repeat: Infinity, duration: 5.2, ease: 'easeInOut', delay: 0.9 }}
                             >
                                 <div className="w-full h-24 bg-rose-50 rounded-lg mb-2 overflow-hidden flex items-center justify-center">
-                                    {c3.imageUrl ? <img src={c3.imageUrl} alt={c3.title} className="w-full h-full object-cover" /> : <span className="text-rose-300 font-bold text-xs text-center px-2">{c3.title}</span>}
+                                    {c3.imageUrl ? <img src={c3.imageUrl} alt={c3.title} className="block max-h-full max-w-full object-contain object-center" /> : <span className="text-rose-300 font-bold text-xs text-center px-2">{c3.title}</span>}
                                 </div>
                                 <div className="truncate text-xs text-gray-700 font-medium mb-1">{c3.title}</div>
                                 <span className="font-bold text-gray-900 block">{formatPrice(c3.price)}</span>
@@ -439,15 +457,29 @@ const Home = () => {
     const isLoggedIn = Boolean(localStorage.getItem('token'));
 
     // Filters
-    const [activeCategory, setActiveCategory] = useState('Tümü');
-    const [activeConditions, setActiveConditions] = useState([]);
-    const [priceMin, setPriceMin] = useState('');
-    const [priceMax, setPriceMax] = useState('');
-    const [appliedMin, setAppliedMin] = useState('');
-    const [appliedMax, setAppliedMax] = useState('');
+    const [activeCategory, setActiveCategory] = useState(() => getCategoryFromParams(searchParams));
+    const [activeConditions, setActiveConditions] = useState(() => getConditionsFromParams(searchParams));
+    const [priceMin, setPriceMin] = useState(() => searchParams.get('minPrice') || '');
+    const [priceMax, setPriceMax] = useState(() => searchParams.get('maxPrice') || '');
+    const [appliedMin, setAppliedMin] = useState(() => searchParams.get('minPrice') || '');
+    const [appliedMax, setAppliedMax] = useState(() => searchParams.get('maxPrice') || '');
 
     // Mobile filter drawer
     const [drawerOpen, setDrawerOpen] = useState(false);
+
+    useEffect(() => {
+        const nextCategory = getCategoryFromParams(searchParams);
+        const nextConditions = getConditionsFromParams(searchParams);
+        const nextMin = searchParams.get('minPrice') || '';
+        const nextMax = searchParams.get('maxPrice') || '';
+
+        setActiveCategory(nextCategory);
+        setActiveConditions(nextConditions);
+        setPriceMin(nextMin);
+        setPriceMax(nextMax);
+        setAppliedMin(nextMin);
+        setAppliedMax(nextMax);
+    }, [searchParams]);
 
     /* ── Fetch ── */
     useEffect(() => {
@@ -563,20 +595,80 @@ const Home = () => {
         .sort((a, b) => (searchTerm ? b.searchScore - a.searchScore : 0))
         .map(({ item }) => item);
 
-    const toggleCondition = (cond) =>
-        setActiveConditions((prev) =>
-            prev.includes(cond) ? prev.filter((c) => c !== cond) : [...prev, cond]
-        );
+    const updateFilterParams = (updates) => {
+        const nextParams = new URLSearchParams(searchParams);
+
+        if (Object.prototype.hasOwnProperty.call(updates, 'category')) {
+            if (!updates.category || updates.category === 'Tümü') {
+                nextParams.delete('category');
+            } else {
+                nextParams.set('category', updates.category);
+            }
+        }
+
+        if (Object.prototype.hasOwnProperty.call(updates, 'conditions')) {
+            if (updates.conditions.length === 0) {
+                nextParams.delete('conditions');
+            } else {
+                nextParams.set('conditions', updates.conditions.join(','));
+            }
+        }
+
+        if (Object.prototype.hasOwnProperty.call(updates, 'minPrice')) {
+            if (updates.minPrice === '') {
+                nextParams.delete('minPrice');
+            } else {
+                nextParams.set('minPrice', updates.minPrice);
+            }
+        }
+
+        if (Object.prototype.hasOwnProperty.call(updates, 'maxPrice')) {
+            if (updates.maxPrice === '') {
+                nextParams.delete('maxPrice');
+            } else {
+                nextParams.set('maxPrice', updates.maxPrice);
+            }
+        }
+
+        setSearchParams(nextParams, { replace: true });
+    };
+
+    const handleCategorySelect = (category) => {
+        setActiveCategory(category);
+        updateFilterParams({ category });
+    };
+
+    const toggleCondition = (cond) => {
+        setActiveConditions((prev) => {
+            const nextConditions = prev.includes(cond) ? prev.filter((c) => c !== cond) : [...prev, cond];
+            updateFilterParams({ conditions: nextConditions });
+            return nextConditions;
+        });
+    };
 
     const handleApplyPrice = () => {
         setAppliedMin(priceMin);
         setAppliedMax(priceMax);
+        updateFilterParams({ minPrice: priceMin, maxPrice: priceMax });
     };
 
     const handleClearSearch = () => {
         const nextParams = new URLSearchParams(searchParams);
         nextParams.delete('q');
         setSearchParams(nextParams, { replace: true });
+    };
+
+    const handleClearAllFilters = () => {
+        const nextParams = new URLSearchParams(searchParams);
+        ['q', 'category', 'conditions', 'minPrice', 'maxPrice'].forEach((key) => nextParams.delete(key));
+        setSearchParams(nextParams, { replace: true });
+
+        setActiveCategory('Tümü');
+        setActiveConditions([]);
+        setAppliedMin('');
+        setAppliedMax('');
+        setPriceMin('');
+        setPriceMax('');
     };
 
     const activeFilterCount = [
@@ -588,7 +680,7 @@ const Home = () => {
 
     const filterProps = {
         selected: activeCategory,
-        onSelect: setActiveCategory,
+        onSelect: handleCategorySelect,
         conditions: activeConditions,
         onCondChange: toggleCondition,
         priceMin, setPriceMin,
@@ -609,28 +701,6 @@ const Home = () => {
                     compact={isListingsRoute}
                 />
             </div>
-
-            {/* ── Quick category pills ── */}
-            <section className="relative overflow-hidden border-b border-slate-200/70 bg-white py-7">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent" />
-                <div className="absolute -right-12 top-6 h-28 w-28 rounded-full bg-blue-100/60 blur-3xl" />
-                <div className="relative mx-auto flex max-w-7xl flex-wrap justify-center gap-2.5 px-4 sm:px-6 lg:px-8">
-                    {CATEGORIES.map((cat) => (
-                        <motion.button
-                            key={cat.label}
-                            whileHover={{ y: -3, scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => setActiveCategory(cat.label)}
-                            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-black shadow-sm transition-all ${activeCategory === cat.label
-                                ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-200/80'
-                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-white hover:text-blue-700'
-                                }`}
-                        >
-                            {cat.icon}{cat.label}
-                        </motion.button>
-                    ))}
-                </div>
-            </section>
 
             {/* ── Personalized recommendations ── */}
             <section className="relative overflow-hidden border-b border-indigo-100 bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 py-10 text-white">
@@ -667,10 +737,10 @@ const Home = () => {
                             </div>
                         )}
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                         {aiRecommendations.length > 0 ? (
                             aiRecommendations.slice(recIndex, recIndex + 5).map((item, i) => (
-                                <div key={item.id}>
+                                <div key={item.id} className="h-full">
                                     <ProductCard
                                         item={item}
                                         index={i}
@@ -701,6 +771,28 @@ const Home = () => {
                             </div>
                         )}
                     </div>
+                </div>
+            </section>
+
+            {/* ── Quick category pills ── */}
+            <section className="relative overflow-hidden border-b border-slate-200/70 bg-white py-7">
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent" />
+                <div className="absolute -right-12 top-6 h-28 w-28 rounded-full bg-blue-100/60 blur-3xl" />
+                <div className="relative mx-auto flex max-w-7xl flex-wrap justify-center gap-2.5 px-4 sm:px-6 lg:px-8">
+                    {CATEGORIES.map((cat) => (
+                        <motion.button
+                            key={cat.label}
+                            whileHover={{ y: -3, scale: 1.03 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => handleCategorySelect(cat.label)}
+                            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-black shadow-sm transition-all ${activeCategory === cat.label
+                                ? 'border-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-200/80'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-white hover:text-blue-700'
+                                }`}
+                        >
+                            {cat.icon}{cat.label}
+                        </motion.button>
+                    ))}
                 </div>
             </section>
 
@@ -811,15 +903,7 @@ const Home = () => {
                                 <h3 className="mb-1 text-lg font-black text-slate-900">Sonuç bulunamadı</h3>
                                 <p className="text-sm font-medium text-slate-500">Farklı filtreler deneyebilirsin.</p>
                                 <button
-                                    onClick={() => {
-                                        handleClearSearch();
-                                        setActiveCategory('Tümü');
-                                        setActiveConditions([]);
-                                        setAppliedMin('');
-                                        setAppliedMax('');
-                                        setPriceMin('');
-                                        setPriceMax('');
-                                    }}
+                                    onClick={handleClearAllFilters}
                                     className="mt-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-blue-200/70 transition-all hover:-translate-y-0.5 hover:shadow-blue-300/70"
                                 >
                                     Arama ve Filtreleri Temizle

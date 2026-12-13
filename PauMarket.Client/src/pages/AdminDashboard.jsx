@@ -251,9 +251,9 @@ const AdminDashboard = () => {
                                         to="/admin/moderation"
                                         className="group grid gap-3 rounded-3xl border border-slate-200 bg-white p-3 transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-200/60 sm:grid-cols-[88px,1fr,auto]"
                                     >
-                                        <div className="h-20 rounded-2xl bg-slate-100 overflow-hidden">
+                                        <div className="flex h-20 items-center justify-center overflow-hidden rounded-2xl bg-white">
                                             {listing.imageUrls?.[0] ? (
-                                                <img src={listing.imageUrls[0]} alt={listing.title} className="h-full w-full object-cover" />
+                                                <img src={listing.imageUrls[0]} alt={listing.title} className="block max-h-full max-w-full object-contain object-center" />
                                             ) : (
                                                 <div className="h-full w-full flex items-center justify-center text-slate-300">
                                                     <Package className="w-7 h-7" />

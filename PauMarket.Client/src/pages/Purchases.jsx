@@ -86,9 +86,9 @@ const Purchases = () => {
                     {purchases.map((item) => (
                         <article key={item.id} className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
                             <div className="grid grid-cols-1 md:grid-cols-[180px_minmax(0,1fr)]">
-                                <div className="aspect-[4/3] md:aspect-auto bg-gray-100">
+                                <div className="flex aspect-[4/3] items-center justify-center bg-white md:aspect-auto">
                                     {item.imageUrl ? (
-                                        <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                                        <img src={item.imageUrl} alt={item.title} className="block max-h-full max-w-full object-contain object-center" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">Görsel yok</div>
                                     )}

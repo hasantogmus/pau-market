@@ -5,7 +5,7 @@ Bu dosya, projeyi ayağa kaldırdıktan sonra temel akışların gerçekten çal
 ## 1. Ortamı Ayağa Kaldır
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market
+cd pau-market
 docker compose up -d --build
 docker compose ps
 ```
@@ -142,7 +142,7 @@ Beklenen:
 Terminal:
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market
+cd pau-market
 docker compose logs --tail 100 backend
 docker compose logs --tail 100 recommender
 ```
@@ -158,7 +158,7 @@ Beklenen:
 Frontend:
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market/PauMarket.Client
+cd pau-market/PauMarket.Client
 npm run lint
 npm run build
 ```
@@ -166,7 +166,7 @@ npm run build
 Backend:
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market
+cd pau-market
 dotnet build backend/src/PauMarket.API/PauMarket.API.csproj
 ```
 
@@ -197,7 +197,7 @@ Sık görülen sorunlar:
 - Çözüm:
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market
+cd pau-market
 docker compose up -d --build backend frontend
 ```
 

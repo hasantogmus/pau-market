@@ -183,11 +183,13 @@ const Profile = () => {
                 <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                         {effectiveProfile.profilePhotoUrl ? (
-                            <img
-                                src={effectiveProfile.profilePhotoUrl}
-                                alt={`${effectiveProfile.fullName} profil fotoğrafı`}
-                                className="h-24 w-24 shrink-0 rounded-[1.75rem] border border-white/20 object-cover shadow-xl sm:h-28 sm:w-28"
-                            />
+                            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.75rem] border border-white/20 bg-white/10 shadow-xl backdrop-blur sm:h-28 sm:w-28">
+                                <img
+                                    src={effectiveProfile.profilePhotoUrl}
+                                    alt={`${effectiveProfile.fullName} profil fotoğrafı`}
+                                    className="block max-h-full max-w-full object-contain object-center"
+                                />
+                            </div>
                         ) : (
                             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.75rem] border border-white/15 bg-white/10 text-white shadow-xl backdrop-blur sm:h-28 sm:w-28">
                                 <User className="h-12 w-12" />
@@ -318,9 +320,9 @@ const Profile = () => {
                                             className="group overflow-hidden rounded-[1.75rem] border border-slate-100 bg-slate-50 transition-all hover:-translate-y-0.5 hover:border-blue-100 hover:bg-white hover:shadow-lg"
                                         >
                                             <div className="flex flex-col gap-4 p-4 sm:flex-row">
-                                                <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-gray-100 sm:h-24 sm:w-24">
+                                                <div className="flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white sm:h-24 sm:w-24">
                                                     {coverImage ? (
-                                                        <img src={coverImage} alt={listing.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                                        <img src={coverImage} alt={listing.title} className="block max-h-full max-w-full object-contain object-center group-hover:scale-[1.03] transition-transform" />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-gray-400">Görsel yok</div>
                                                     )}

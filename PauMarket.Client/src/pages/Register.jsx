@@ -49,7 +49,8 @@ const Register = () => {
                     email,
                     registrationMessage: result.message,
                     fromRegistration: true,
-                    expiresInSeconds: result.expiresInSeconds
+                    expiresInSeconds: result.expiresInSeconds,
+                    resendAvailableInSeconds: result.resendAvailableInSeconds
                 }
             });
         } catch (err) {

@@ -62,9 +62,9 @@ public class AuthService : IAuthService
             if (!IsEmailDeliveryConfigured())
                 throw new InvalidOperationException("Doğrulama kodu şu anda gönderilemiyor. Lütfen daha sonra tekrar deneyin.");
 
-            if (HasUsableVerificationCode(existingUser.EmailVerificationToken))
+            if (IsVerificationResendOnCooldown(existingUser.EmailVerificationToken, out var waitSeconds))
             {
-                return "Bu hesap için yakın zamanda bir doğrulama kodu gönderildi. Lütfen e-posta kutundaki son kodu kullan; süre dolunca yeni kod isteyebilirsin.";
+                return $"Bu hesap için yakın zamanda bir doğrulama kodu gönderildi. Lütfen e-posta kutundaki son kodu kullan; yeni kodu yaklaşık {FormatDuration(waitSeconds)} sonra isteyebilirsin.";
             }
 
             var resendToken = GenerateVerificationToken();
@@ -167,8 +167,8 @@ public class AuthService : IAuthService
         if (user.IsEmailVerified)
             return "Bu hesap zaten doğrulanmış durumda. Giriş yapabilirsiniz.";
 
-        if (HasUsableVerificationCode(user.EmailVerificationToken))
-            return "Önceki doğrulama kodun hâlâ geçerli. Gereksiz e-posta filtresine takılmaması için süre dolana kadar yeni kod göndermiyoruz.";
+        if (IsVerificationResendOnCooldown(user.EmailVerificationToken, out var waitSeconds))
+            return $"Önceki doğrulama kodun hâlâ geçerli. Gereksiz e-posta filtresine takılmaması için yeni kodu yaklaşık {FormatDuration(waitSeconds)} sonra isteyebilirsin.";
 
         var verificationToken = GenerateVerificationToken();
         var verificationExpiresAt = GetVerificationCodeExpiry();
@@ -256,12 +256,18 @@ public class AuthService : IAuthService
 
     private int GetVerificationCodeLifetimeSeconds()
     {
-        var seconds = _config.GetValue<int?>("EmailVerification:CodeLifetimeSeconds") ?? 120;
-        return seconds > 0 ? seconds : 120;
+        var seconds = _config.GetValue<int?>("EmailVerification:CodeLifetimeSeconds") ?? 600;
+        return seconds > 0 ? seconds : 600;
     }
 
     private DateTime GetVerificationCodeExpiry() =>
         DateTime.UtcNow.AddSeconds(GetVerificationCodeLifetimeSeconds());
+
+    private int GetVerificationResendCooldownSeconds()
+    {
+        var seconds = _config.GetValue<int?>("EmailVerification:ResendCooldownSeconds") ?? 120;
+        return seconds > 0 ? seconds : 120;
+    }
 
     private int GetPasswordResetCodeLifetimeSeconds()
     {
@@ -275,6 +281,35 @@ public class AuthService : IAuthService
     private static bool HasUsableVerificationCode(string? storedValue) =>
         TryParseStoredVerificationToken(storedValue, out _, out var expiresAt) &&
         expiresAt > DateTime.UtcNow;
+
+    private bool IsVerificationResendOnCooldown(string? storedValue, out int waitSeconds)
+    {
+        waitSeconds = 0;
+
+        if (!TryParseStoredVerificationToken(storedValue, out _, out var expiresAt))
+            return false;
+
+        var now = DateTime.UtcNow;
+        if (expiresAt <= now)
+            return false;
+
+        var sentAt = expiresAt.AddSeconds(-GetVerificationCodeLifetimeSeconds());
+        var resendAvailableAt = sentAt.AddSeconds(GetVerificationResendCooldownSeconds());
+        if (resendAvailableAt <= now)
+            return false;
+
+        waitSeconds = Math.Max(1, (int)Math.Ceiling((resendAvailableAt - now).TotalSeconds));
+        return true;
+    }
+
+    private static string FormatDuration(int totalSeconds)
+    {
+        if (totalSeconds < 60)
+            return $"{totalSeconds} saniye";
+
+        var minutes = (int)Math.Ceiling(totalSeconds / 60.0);
+        return $"{minutes} dakika";
+    }
 
     private static string GetUserDisplayName(User user) =>
         $"{user.FirstName} {user.LastName}".Trim();

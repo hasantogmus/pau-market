@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     ImageOff, MessageCircle, Tag, Layers, ArrowLeft,
     User, Calendar, ShieldCheck, AlertTriangle, Star, PencilLine,
-    Sparkles, MapPin, CheckCircle2
+    Sparkles, MapPin, CheckCircle2, ZoomIn, X, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import listingService from '../services/listingService';
 import userService from '../services/userService';
@@ -126,6 +126,8 @@ const ListingDetail = () => {
 
     const [listing, setListing]   = useState(null);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
+    const closePreviewButtonRef = useRef(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError]         = useState(null);
     const [sellerProfile, setSellerProfile] = useState(null);
@@ -144,17 +146,34 @@ const ListingDetail = () => {
     const [isUpdatingDealRequest, setIsUpdatingDealRequest] = useState(false);
 
     useEffect(() => {
+        let cancelled = false;
+
         const fetch = async () => {
+            setIsLoading(true);
+            setError(null);
+            setListing(null);
+            setSellerProfile(null);
+            setReviewSummary(null);
+            setDealRequest(null);
+            setReviewError(null);
+            setReviewSuccess(null);
+            setDealRequestError(null);
+            setDealRequestSuccess(null);
+            setIsImagePreviewOpen(false);
+            setSelectedImageIndex(0);
+
             try {
                 const data = await listingService.getListingById(id);
+                if (cancelled) return;
                 setListing(data);
-                setSelectedImageIndex(0);
 
                 if (data?.userId && !data?.sellerName) {
                     try {
                         const publicProfile = await userService.getPublicProfile(data.userId);
+                        if (cancelled) return;
                         setSellerProfile(publicProfile);
                     } catch {
+                        if (cancelled) return;
                         setSellerProfile(null);
                     }
                 } else {
@@ -162,29 +181,39 @@ const ListingDetail = () => {
                 }
 
                 const ratings = await reviewService.getUserReviews(data.userId);
+                if (cancelled) return;
                 setReviewSummary(ratings);
 
                 if (isAuthenticated && Number(user?.id) !== Number(data.userId)) {
                     try {
                         const request = await dealRequestService.getMyRequestForListing(id);
+                        if (cancelled) return;
                         setDealRequest(request);
                     } catch {
+                        if (cancelled) return;
                         setDealRequest(null);
                     }
                 } else {
                     setDealRequest(null);
                 }
             } catch (err) {
+                if (cancelled) return;
                 if (err.response?.status === 404) {
                     setError('Bu ilan bulunamadı veya kaldırılmış olabilir.');
                 } else {
                     setError('İlan yüklenirken bir sorun oluştu. Lütfen tekrar deneyin.');
                 }
             } finally {
-                setIsLoading(false);
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
             }
         };
         fetch();
+
+        return () => {
+            cancelled = true;
+        };
     }, [id, isAuthenticated, user?.id]);
 
     // Dinamik sekme başlığı (SEO ve UX için)
@@ -196,6 +225,50 @@ const ListingDetail = () => {
             document.title = 'PAUMarket';
         };
     }, [listing?.title]);
+
+    useEffect(() => {
+        if (!isImagePreviewOpen) return undefined;
+
+        const previewImages = listing?.imageUrls?.length > 0
+            ? listing.imageUrls
+            : listing?.imageUrl
+                ? [listing.imageUrl]
+                : [];
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.setTimeout(() => closePreviewButtonRef.current?.focus(), 0);
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setIsImagePreviewOpen(false);
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                closePreviewButtonRef.current?.focus();
+                return;
+            }
+
+            if (previewImages.length <= 1) return;
+
+            if (event.key === 'ArrowLeft') {
+                setSelectedImageIndex((current) => (current - 1 + previewImages.length) % previewImages.length);
+            }
+
+            if (event.key === 'ArrowRight') {
+                setSelectedImageIndex((current) => (current + 1) % previewImages.length);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isImagePreviewOpen, listing?.imageUrl, listing?.imageUrls]);
 
     // ── Yükleniyor ──
     if (isLoading) return (
@@ -226,7 +299,18 @@ const ListingDetail = () => {
         : listing.imageUrl
             ? [listing.imageUrl]
             : [];
-    const selectedImage = imageUrls[selectedImageIndex] ?? imageUrls[0] ?? null;
+    const safeSelectedImageIndex = Math.min(selectedImageIndex, Math.max(imageUrls.length - 1, 0));
+    const selectedImage = imageUrls[safeSelectedImageIndex] ?? null;
+    const mainImageFrameClass = 'aspect-[4/3] sm:aspect-square';
+
+    const showPreviousImage = () => {
+        if (imageUrls.length <= 1) return;
+        setSelectedImageIndex((current) => (current - 1 + imageUrls.length) % imageUrls.length);
+    };
+    const showNextImage = () => {
+        if (imageUrls.length <= 1) return;
+        setSelectedImageIndex((current) => (current + 1) % imageUrls.length);
+    };
     const sellerDisplayName = listing.sellerName || sellerProfile?.fullName || 'PAUMarket Kullanıcısı';
     const reviewCount = reviewSummary?.totalReviews ?? 0;
     const averageRating = reviewSummary?.averageRating ?? 0;
@@ -337,6 +421,88 @@ const ListingDetail = () => {
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(219,234,254,0.85),_transparent_32rem),linear-gradient(180deg,#f8fafc_0%,#ffffff_52%,#f8fafc_100%)]">
+            {isImagePreviewOpen && selectedImage && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 px-4 py-6 backdrop-blur-md"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="İlan fotoğrafı önizleme"
+                    onClick={() => setIsImagePreviewOpen(false)}
+                >
+                    <button
+                        ref={closePreviewButtonRef}
+                        type="button"
+                        onClick={() => setIsImagePreviewOpen(false)}
+                        className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg transition-colors hover:bg-white/20"
+                        aria-label="Fotoğraf önizlemesini kapat"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+
+                    {imageUrls.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                showPreviousImage();
+                            }}
+                            className="absolute left-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur transition-colors hover:bg-white/20 sm:left-4 sm:h-12 sm:w-12"
+                            aria-label="Önceki fotoğraf"
+                        >
+                            <ChevronLeft className="h-6 w-6" />
+                        </button>
+                    )}
+
+                    <div
+                        className="flex max-h-[92dvh] max-w-[94vw] flex-col items-center gap-4 overflow-y-auto py-2"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <img
+                            src={selectedImage}
+                            alt={listing.title}
+                            className="block max-h-[62dvh] max-w-full rounded-3xl object-contain object-center shadow-2xl shadow-black/40 sm:max-h-[70dvh] lg:max-h-[78vh]"
+                        />
+                        <div className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white/80">
+                            {safeSelectedImageIndex + 1} / {imageUrls.length}
+                        </div>
+                        {imageUrls.length > 1 && (
+                            <div className="flex max-w-[90vw] gap-2 overflow-x-auto rounded-2xl bg-white/10 p-2">
+                                {imageUrls.map((url, index) => (
+                                    <button
+                                        key={`preview-${url}-${index}`}
+                                        type="button"
+                                        onClick={() => setSelectedImageIndex(index)}
+                                        aria-pressed={selectedImageIndex === index}
+                                        className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white/10 transition-all ${
+                                            safeSelectedImageIndex === index
+                                                ? 'border-white shadow-lg shadow-white/20'
+                                                : 'border-white/15 opacity-70 hover:opacity-100'
+                                        }`}
+                                        aria-label={`${index + 1}. fotoğrafı büyütülmüş görünümde göster`}
+                                    >
+                                        <img src={url} alt={`${listing.title} ${index + 1}`} className="block max-h-full max-w-full object-contain object-center" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {imageUrls.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                showNextImage();
+                            }}
+                            className="absolute right-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur transition-colors hover:bg-white/20 sm:right-4 sm:h-12 sm:w-12"
+                            aria-label="Sonraki fotoğraf"
+                        >
+                            <ChevronRight className="h-6 w-6" />
+                        </button>
+                    )}
+                </div>
+            )}
+
             <div className="pointer-events-none absolute right-[-8rem] top-20 h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl" />
             <div className="pointer-events-none absolute left-[-10rem] bottom-24 h-80 w-80 rounded-full bg-cyan-100/70 blur-3xl" />
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
@@ -369,14 +535,25 @@ const ListingDetail = () => {
                         custom={0.08}
                         className="lg:sticky lg:top-8"
                     >
-                        <div className="relative w-full aspect-[4/3] sm:aspect-square bg-gray-100 rounded-[2rem] overflow-hidden shadow-2xl shadow-blue-950/10 border border-white">
+                        <div className={`relative flex w-full ${mainImageFrameClass} items-center justify-center overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-blue-950/10`}>
                             {selectedImage ? (
-                                <img
-                                    src={selectedImage}
-                                    alt={listing.title}
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => { e.target.style.display = 'none'; }}
-                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setIsImagePreviewOpen(true)}
+                                    className="group relative flex h-full w-full items-center justify-center overflow-hidden bg-white"
+                                    aria-label="Fotoğrafı büyüt"
+                                >
+                                    <img
+                                        src={selectedImage}
+                                        alt={listing.title}
+                                        className="block max-h-full max-w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.01]"
+                                        onError={(e) => { e.target.style.display = 'none'; }}
+                                    />
+                                    <span className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-slate-950/65 px-3 py-2 text-xs font-black text-white shadow-lg backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                                        <ZoomIn className="h-4 w-4" />
+                                        Tam fotoğraf
+                                    </span>
+                                </button>
                             ) : (
                                 <div className="w-full h-full flex flex-col items-center justify-center text-gray-300 bg-gradient-to-br from-gray-50 to-gray-100">
                                     <ImageOff className="w-20 h-20 mb-3 opacity-40" />
@@ -400,8 +577,9 @@ const ListingDetail = () => {
                                         key={`${url}-${index}`}
                                         type="button"
                                         onClick={() => setSelectedImageIndex(index)}
-                                        className={`h-20 w-20 shrink-0 sm:h-auto sm:w-auto sm:aspect-square rounded-2xl overflow-hidden border-2 transition-all ${
-                                            selectedImageIndex === index
+                                        aria-pressed={safeSelectedImageIndex === index}
+                                        className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 bg-white transition-all sm:h-auto sm:w-auto sm:aspect-square ${
+                                            safeSelectedImageIndex === index
                                                 ? 'border-blue-500 shadow-md shadow-blue-100'
                                                 : 'border-white hover:border-blue-200'
                                         }`}
@@ -410,7 +588,7 @@ const ListingDetail = () => {
                                         <img
                                             src={url}
                                             alt={`${listing.title} ${index + 1}`}
-                                            className="w-full h-full object-cover"
+                                            className="block max-h-full max-w-full object-contain object-center"
                                             loading="lazy"
                                         />
                                     </button>

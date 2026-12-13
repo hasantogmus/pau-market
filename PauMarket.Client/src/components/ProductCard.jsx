@@ -62,6 +62,7 @@ const ProductCard = ({ item, index = 0, compact = false, isFavorite = false, onT
     const coverImage = item.imageUrl || item.imageUrls?.[0] || null;
     const createdAt = formatShortDate(item.createdAt);
     const location = item.location || item.campusLocation || 'PAÜ Kampüsü';
+    const cardHeightClass = compact ? 'h-[30rem] sm:h-[31rem]' : 'h-full';
 
     return (
         <motion.div
@@ -70,17 +71,17 @@ const ProductCard = ({ item, index = 0, compact = false, isFavorite = false, onT
             initial="hidden"
             animate="visible"
             whileHover={{ y: -6, transition: { duration: 0.2 } }}
-            className="group relative isolate flex w-full flex-col overflow-hidden rounded-[1.75rem] border border-white/80 bg-white shadow-[0_18px_45px_-35px_rgba(15,23,42,0.65)] ring-1 ring-slate-950/[0.03] transition-all duration-300 hover:border-blue-100 hover:shadow-[0_28px_70px_-42px_rgba(37,99,235,0.65)]"
+            className={`group relative isolate flex w-full ${cardHeightClass} flex-col overflow-hidden rounded-[1.75rem] border border-white/80 bg-white shadow-[0_18px_45px_-35px_rgba(15,23,42,0.65)] ring-1 ring-slate-950/[0.03] transition-all duration-300 hover:border-blue-100 hover:shadow-[0_28px_70px_-42px_rgba(37,99,235,0.65)]`}
         >
             <Link to={`/listings/${item.id}`} className="flex h-full flex-col flex-grow" tabIndex={0}>
 
                 {/* ── Image area ── */}
-                <div className={`relative overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 ${compact ? 'h-40 sm:h-44' : 'aspect-[4/3]'}`}>
+                <div className={`relative flex items-center justify-center overflow-hidden bg-white ${compact ? 'h-40 sm:h-44' : 'aspect-[4/3]'}`}>
                     {coverImage ? (
                         <img
                             src={coverImage}
                             alt={item.title}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                            className="block max-h-full max-w-full object-contain object-center transition-transform duration-700 group-hover:scale-[1.03]"
                             loading="lazy"
                         />
                     ) : (
@@ -129,7 +130,7 @@ const ProductCard = ({ item, index = 0, compact = false, isFavorite = false, onT
                     </p>
 
                     {/* Condition and trust badges */}
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                    <div className={`mt-3 flex flex-wrap content-start gap-1.5 ${compact ? 'min-h-[4.6rem]' : ''}`}>
                         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ring-1 ${badge.bg} ${badge.text}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
                             {badge.label}

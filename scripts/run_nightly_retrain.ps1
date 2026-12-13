@@ -12,9 +12,12 @@ if (-not (Test-Path $logDir)) {
 
 $logFile = Join-Path $logDir "nightly_retrain_$timestamp.log"
 
+$recommenderDir = Join-Path $repoRoot "recommender"
+$pipelineScript = Join-Path $recommenderDir "egitim_pipeline.py"
+
 Push-Location $repoRoot
 try {
-    $command = "`"$pythonExe`" -u egitim_pipeline.py"
+    $command = "`"$pythonExe`" -u `"$pipelineScript`""
     $rawLogFile = Join-Path $logDir "nightly_retrain_raw_$timestamp.log"
     $rawErrFile = Join-Path $logDir "nightly_retrain_raw_$timestamp.err.log"
     $process = Start-Process -FilePath "cmd.exe" `

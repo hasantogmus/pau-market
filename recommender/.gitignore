@@ -13,7 +13,12 @@ venv/
 app/data/datasets/
 *.csv
 
-# Trained models (eğitilmiş modeller — repo'ya girmesin)
+# Trained models & logs (eğitilmiş modeller ve loglar — repo'ya girmesin)
+*.pkl
+*_log.txt
+*.log
+model_backups/
+model_metadata.json
 app/trained_models/*.pkl
 app/trained_models/*.joblib
 
