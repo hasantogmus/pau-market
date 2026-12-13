@@ -446,9 +446,9 @@ const Messages = () => {
                                         className={`w-full border-b border-slate-100 px-5 py-4 text-left transition-all ${isSelected ? 'bg-blue-50 shadow-[inset_4px_0_0_#2563eb]' : 'hover:bg-slate-50'}`}
                                     >
                                         <div className="flex gap-3">
-                                            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gray-100 shrink-0">
+                                            <div className="flex w-14 h-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
                                                 {thread.listingImageUrl ? (
-                                                    <img src={thread.listingImageUrl} alt={thread.listingTitle} className="w-full h-full object-cover" />
+                                                    <img src={thread.listingImageUrl} alt={thread.listingTitle} className="block max-h-full max-w-full object-contain object-center" />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center text-gray-400">
                                                         <Package className="h-5 w-5" />
@@ -500,9 +500,9 @@ const Messages = () => {
                                 )}
                                 {activeConversation && (
                                     <div className="mb-4 flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
-                                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white">
+                                        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
                                             {activeListingImage ? (
-                                                <img src={activeListingImage} alt={activeConversation.listingTitle} className="h-full w-full object-cover" />
+                                                <img src={activeListingImage} alt={activeConversation.listingTitle} className="block max-h-full max-w-full object-contain object-center" />
                                             ) : (
                                                 <div className="flex h-full w-full items-center justify-center text-blue-400">
                                                     <Package className="h-5 w-5" />

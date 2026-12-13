@@ -5,7 +5,7 @@ PAUMarket frontend uygulaması React + Vite ile geliştirilmiştir.
 ## Komutlar
 
 ```bash
-cd /Users/hasantogmus/Desktop/pau-market/PauMarket.Client
+cd pau-market/PauMarket.Client
 npm install
 npm run dev
 ```
@@ -41,4 +41,4 @@ Frontend içinde şu temel akışlar bulunur:
 - mesajlar
 - profil ve ayarlar
 
-Ana proje dokümantasyonu için kökteki [README.md](/Users/hasantogmus/Desktop/pau-market/README.md) dosyasına bak.
+Ana proje dokümantasyonu için kökteki [README.md](../README.md) dosyasına bak.

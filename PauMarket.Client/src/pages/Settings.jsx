@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     BadgeCheck,
@@ -70,6 +70,14 @@ const Settings = () => {
     const [passwordSuccess, setPasswordSuccess] = useState(null);
     const [photoSuccess, setPhotoSuccess] = useState(null);
 
+    const syncAuthUser = useCallback((profile) => {
+        const newName = `${profile.firstName || ''} ${profile.lastName || ''}`.trim();
+        updateUser({
+            ...(newName ? { name: newName } : {}),
+            profilePhotoUrl: profile.profilePhotoUrl || '',
+        });
+    }, [updateUser]);
+
     useEffect(() => {
         if (!isAuthenticated) {
             setIsLoading(false);
@@ -96,6 +104,7 @@ const Settings = () => {
                         : []
                 );
                 setPreferredCondition(profile.preferredCondition || '');
+                syncAuthUser(profile);
             } catch (err) {
                 setError(err.response?.data?.error || 'Ayarlar yüklenemedi.');
             } finally {
@@ -104,7 +113,7 @@ const Settings = () => {
         };
 
         load();
-    }, [isAuthenticated]);
+    }, [isAuthenticated, syncAuthUser]);
 
     const clearMessages = () => {
         setError(null);
@@ -132,14 +141,6 @@ const Settings = () => {
         setPasswordForm((prev) => ({ ...prev, [name]: value }));
     };
 
-    const syncAuthUser = (profile) => {
-        const newName = `${profile.firstName || ''} ${profile.lastName || ''}`.trim();
-        updateUser({
-            ...(newName ? { name: newName } : {}),
-            ...(profile.profilePhotoUrl ? { profilePhotoUrl: profile.profilePhotoUrl } : {}),
-        });
-    };
-
     const handlePhotoSelect = async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -156,7 +157,7 @@ const Settings = () => {
             syncAuthUser(updatedProfile);
             setPhotoSuccess('Profil fotoğrafın güncellendi.');
         } catch (err) {
-            setError(err.response?.data?.error || 'Profil fotoğrafı yüklenemedi.');
+            setError(err.response?.data?.error || err.message || 'Profil fotoğrafı yüklenemedi.');
         } finally {
             setIsUploadingPhoto(false);
             if (photoInputRef.current) {
@@ -303,11 +304,13 @@ const Settings = () => {
                             <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
                                 <div className="relative mx-auto h-32 w-32">
                                     {profileForm.profilePhotoUrl ? (
-                                        <img
-                                            src={profileForm.profilePhotoUrl}
-                                            alt="Profil fotoğrafı"
-                                            className="h-full w-full rounded-[2rem] object-cover shadow-lg"
-                                        />
+                                        <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[2rem] bg-slate-100 shadow-lg">
+                                            <img
+                                                src={profileForm.profilePhotoUrl}
+                                                alt="Profil fotoğrafı"
+                                                className="block max-h-full max-w-full object-contain object-center"
+                                            />
+                                        </div>
                                     ) : (
                                         <div className="flex h-full w-full items-center justify-center rounded-[2rem] bg-gradient-to-br from-blue-600 to-slate-950 text-3xl font-black text-white shadow-lg">
                                             {initials}

@@ -155,7 +155,7 @@ const AdminModeration = () => {
 
     return (
         <main className="min-h-screen bg-slate-50">
-            <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
                     <div>
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold mb-3">
@@ -225,27 +225,31 @@ const AdminModeration = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid gap-5">
+                    <div className="grid gap-5 lg:grid-cols-2">
                         {listings.map((listing) => (
                             <motion.article
                                 key={listing.id}
                                 initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm"
+                                className="h-full overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm"
                             >
-                                <div className="grid lg:grid-cols-[280px,1fr]">
+                                <div className="flex h-full flex-col">
                                     <div className="bg-slate-100 p-4">
                                         {listing.imageUrls?.length > 0 ? (
                                             <div className="grid grid-cols-2 gap-2">
                                                 {listing.imageUrls.slice(0, 4).map((url, index) => (
-                                                    <img
+                                                    <div
                                                         key={`${url}-${index}`}
-                                                        src={url}
-                                                        alt={`${listing.title} görsel ${index + 1}`}
-                                                        className={`w-full object-cover rounded-2xl border border-white shadow-sm ${
+                                                        className={`flex items-center justify-center overflow-hidden rounded-2xl border border-white bg-white shadow-sm ${
                                                             index === 0 ? 'col-span-2 h-44' : 'h-24'
                                                         }`}
-                                                    />
+                                                    >
+                                                        <img
+                                                            src={url}
+                                                            alt={`${listing.title} görsel ${index + 1}`}
+                                                            className="block max-h-full max-w-full object-contain object-center"
+                                                        />
+                                                    </div>
                                                 ))}
                                             </div>
                                         ) : (
@@ -255,7 +259,7 @@ const AdminModeration = () => {
                                         )}
                                     </div>
 
-                                    <div className="p-5 md:p-6">
+                                    <div className="flex flex-1 flex-col p-5 md:p-6">
                                         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                                             <div>
                                                 <div className="flex flex-wrap gap-2 mb-3">
@@ -270,15 +274,15 @@ const AdminModeration = () => {
                                                         {MODERATION_STATUS_LABELS[listing.moderationStatusName] || listing.moderationStatusName}
                                                     </span>
                                                 </div>
-                                                <h2 className="text-2xl font-black text-slate-950">{listing.title}</h2>
+                                                <h2 className="text-xl font-black text-slate-950 md:text-2xl">{listing.title}</h2>
                                                 <p className="text-sm text-slate-500 mt-1">
                                                     {listing.sellerName || 'Satıcı bilgisi yok'} tarafından {formatDate(listing.createdAt)} tarihinde gönderildi
                                                 </p>
                                             </div>
-                                            <p className="text-3xl font-black text-blue-600">{formatPrice(listing.price)}</p>
+                                            <p className="text-2xl font-black text-blue-600 md:text-3xl">{formatPrice(listing.price)}</p>
                                         </div>
 
-                                        <p className="mt-5 text-slate-700 leading-relaxed whitespace-pre-line">
+                                        <p className="mt-5 line-clamp-4 text-slate-700 leading-relaxed whitespace-pre-line">
                                             {listing.description || 'Açıklama girilmemiş.'}
                                         </p>
 
@@ -290,7 +294,7 @@ const AdminModeration = () => {
                                         )}
 
                                         {status === 'pending' && (
-                                            <div className="mt-6 grid gap-3 lg:grid-cols-[1fr,auto] lg:items-end">
+                                            <div className="mt-auto pt-6 grid gap-3">
                                                 <label className="block">
                                                     <span className="text-sm font-bold text-slate-600">Reddetme nedeni, opsiyonel</span>
                                                     <div className="mt-2 flex flex-wrap gap-2">

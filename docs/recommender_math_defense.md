@@ -103,7 +103,7 @@ Bu sıra bilinçli seçildi. Önce split, sonra train tabanlı filtreleme yapıl
 
 Kod karşılığı:
 
-- `/Users/hasantogmus/Desktop/pau-market/recommender/app/data/paumarket_preprocessor.py`
+- `recommender/app/data/paumarket_preprocessor.py`
 - `TRAIN_TEST_SPLIT_RATIO = 0.8`
 
 ## 6. Sparse Matris
@@ -142,7 +142,7 @@ Bu sayede model sadece "kim neye tıkladı" bilgisini değil, "hangi kategoriye 
 
 Kod karşılığı:
 
-- `/Users/hasantogmus/Desktop/pau-market/recommender/app/models/hybrid.py`
+- `recommender/app/models/hybrid.py`
 
 ## 8. Kullanılan Model: LightFM + WARP
 

@@ -39,7 +39,8 @@ public class AuthController : ControllerBase
             return Ok(new
             {
                 message,
-                expiresInSeconds = GetVerificationCodeLifetimeSeconds()
+                expiresInSeconds = GetVerificationCodeLifetimeSeconds(),
+                resendAvailableInSeconds = GetVerificationResendCooldownSeconds()
             });
         }
         catch (InvalidOperationException ex)
@@ -118,7 +119,8 @@ public class AuthController : ControllerBase
             return Ok(new
             {
                 message,
-                expiresInSeconds = GetVerificationCodeLifetimeSeconds()
+                expiresInSeconds = GetVerificationCodeLifetimeSeconds(),
+                resendAvailableInSeconds = GetVerificationResendCooldownSeconds()
             });
         }
         catch (InvalidOperationException ex)
@@ -177,7 +179,13 @@ public class AuthController : ControllerBase
 
     private int GetVerificationCodeLifetimeSeconds()
     {
-        var seconds = _configuration.GetValue<int?>("EmailVerification:CodeLifetimeSeconds") ?? 120;
+        var seconds = _configuration.GetValue<int?>("EmailVerification:CodeLifetimeSeconds") ?? 600;
+        return seconds > 0 ? seconds : 600;
+    }
+
+    private int GetVerificationResendCooldownSeconds()
+    {
+        var seconds = _configuration.GetValue<int?>("EmailVerification:ResendCooldownSeconds") ?? 120;
         return seconds > 0 ? seconds : 120;
     }
 

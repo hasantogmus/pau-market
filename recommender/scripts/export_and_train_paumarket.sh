@@ -62,14 +62,14 @@ download_csv "/api/recommender-export/interactions" "${INTERACTIONS_FILE}"
 download_csv "/api/recommender-export/listings" "${LISTINGS_FILE}"
 
 echo "Training recommender with PAU Market exports..."
-TRAIN_HEADERS=()
 if [[ -n "${RECOMMENDER_ADMIN_TOKEN}" ]]; then
-  TRAIN_HEADERS=(-H "X-Recommender-Admin-Token: ${RECOMMENDER_ADMIN_TOKEN}")
+  curl --fail --show-error --silent \
+    -H "X-Recommender-Admin-Token: ${RECOMMENDER_ADMIN_TOKEN}" \
+    -X POST "${RECOMMENDER_URL}/train?source=paumarket"
+else
+  curl --fail --show-error --silent \
+    -X POST "${RECOMMENDER_URL}/train?source=paumarket"
 fi
-
-curl --fail --show-error --silent \
-  "${TRAIN_HEADERS[@]}" \
-  -X POST "${RECOMMENDER_URL}/train?source=paumarket"
 
 echo
 echo "Fetching recommender metrics..."

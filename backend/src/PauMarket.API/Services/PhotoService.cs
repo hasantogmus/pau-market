@@ -26,7 +26,7 @@ public class PhotoService : IPhotoService
     {
         if (file.Length == 0) return null;
         if (file.Length > MaxImageFileBytes)
-            throw new InvalidOperationException("File size too large.");
+            throw new InvalidOperationException("Görsel 10 MB sınırını aşıyor. Lütfen daha küçük bir JPG, PNG veya WEBP dosyası seçin.");
 
         var allowedMimeTypes = new[] { "image/jpeg", "image/png", "image/webp" };
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
@@ -42,7 +42,9 @@ public class PhotoService : IPhotoService
         var uploadParams = new ImageUploadParams
         {
             File = new FileDescription(file.FileName, stream),
-            Transformation = new Transformation().Height(500).Width(500).Crop("fill").Gravity("face")
+            // Preserve the original aspect ratio. Listing and profile photos must
+            // never be cropped at upload time; the frontend fits them with contain.
+            Transformation = new Transformation().Height(1600).Width(1600).Crop("limit")
         };
 
         var uploadResult = await _cloudinary.UploadAsync(uploadParams);

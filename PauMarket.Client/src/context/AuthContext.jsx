@@ -1,8 +1,77 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { jwtDecode } from "jwt-decode";
+import api from '../services/api';
 
 export const AuthContext = createContext();
+
+const USER_PROFILE_CACHE_KEY = 'paumarket_user_profile';
+
+const getFullNameFromToken = (decodedToken) => {
+    let fullName = decodedToken.name || decodedToken.unique_name || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
+    if (!fullName && decodedToken.given_name) {
+        fullName = decodedToken.family_name
+            ? `${decodedToken.given_name} ${decodedToken.family_name}`
+            : decodedToken.given_name;
+    }
+    return fullName || 'Kullanıcı';
+};
+
+const getBaseUserFromToken = (decodedToken) => ({
+    id: Number(decodedToken.nameid || decodedToken.sub || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']),
+    email: decodedToken.email || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
+    name: getFullNameFromToken(decodedToken),
+    role: decodedToken.role || decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
+});
+
+const readCachedUserProfile = (baseUser) => {
+    try {
+        const rawProfile = localStorage.getItem(USER_PROFILE_CACHE_KEY);
+        if (!rawProfile) return {};
+
+        const cachedProfile = JSON.parse(rawProfile);
+        const sameId = Number(cachedProfile.id) === Number(baseUser.id);
+        const sameEmail = cachedProfile.email?.toLowerCase?.() === baseUser.email?.toLowerCase?.();
+
+        if (!sameId && !sameEmail) return {};
+
+        return {
+            ...(cachedProfile.name ? { name: cachedProfile.name } : {}),
+            ...(cachedProfile.profilePhotoUrl ? { profilePhotoUrl: cachedProfile.profilePhotoUrl } : {}),
+        };
+    } catch {
+        localStorage.removeItem(USER_PROFILE_CACHE_KEY);
+        return {};
+    }
+};
+
+const parseUserFromToken = (decodedToken) => {
+    const baseUser = getBaseUserFromToken(decodedToken);
+    return {
+        ...baseUser,
+        ...readCachedUserProfile(baseUser),
+    };
+};
+
+const cacheUserProfile = (user) => {
+    if (!user) return;
+
+    localStorage.setItem(USER_PROFILE_CACHE_KEY, JSON.stringify({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        profilePhotoUrl: user.profilePhotoUrl || '',
+    }));
+};
+
+const mergeProfileIntoUser = (baseUser, profile) => {
+    const fullName = `${profile.firstName || ''} ${profile.lastName || ''}`.trim();
+    return {
+        ...baseUser,
+        ...(fullName ? { name: fullName } : {}),
+        ...(profile.profilePhotoUrl ? { profilePhotoUrl: profile.profilePhotoUrl } : {}),
+    };
+};
 
 const getInitialAuthState = () => {
     const token = localStorage.getItem('token');
@@ -19,20 +88,8 @@ const getInitialAuthState = () => {
             return { user: null, isAuthenticated: false };
         }
 
-        let fullName = decodedToken.name || decodedToken.unique_name || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
-        if (!fullName && decodedToken.given_name) {
-            fullName = decodedToken.family_name
-                ? `${decodedToken.given_name} ${decodedToken.family_name}`
-                : decodedToken.given_name;
-        }
-
         return {
-            user: {
-                id: Number(decodedToken.nameid || decodedToken.sub || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']),
-                email: decodedToken.email || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
-                name: fullName || 'Kullanıcı',
-                role: decodedToken.role || decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
-            },
+            user: parseUserFromToken(decodedToken),
             isAuthenticated: true
         };
     } catch (error) {
@@ -50,24 +107,6 @@ export const AuthProvider = ({ children }) => {
     const [isLoading] = useState(false);
     const navigate = useNavigate();
 
-    // Yardımcı fonksiyon: .NET claim'lerini çözümlemek için
-    const parseUserFromToken = (decodedToken) => {
-        // İsim ve Soyisimi birleştirerek tam isim oluşturalım (örn: Hasan Yılmaz)
-        let fullName = decodedToken.name || decodedToken.unique_name || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
-        if (!fullName && decodedToken.given_name) {
-            fullName = decodedToken.family_name
-                ? `${decodedToken.given_name} ${decodedToken.family_name}`
-                : decodedToken.given_name;
-        }
-
-        return {
-            id: Number(decodedToken.nameid || decodedToken.sub || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']),
-            email: decodedToken.email || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
-            name: fullName || 'Kullanıcı',
-            role: decodedToken.role || decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
-        };
-    };
-
     const logout = useCallback(() => {
         localStorage.removeItem('token');
         setUser(null);
@@ -78,16 +117,53 @@ export const AuthProvider = ({ children }) => {
     const login = (token, redirectPath = '/') => {
         localStorage.setItem('token', token);
         const decodedToken = jwtDecode(token);
-        setUser(parseUserFromToken(decodedToken));
+        const parsedUser = parseUserFromToken(decodedToken);
+        setUser(parsedUser);
+        cacheUserProfile(parsedUser);
         setIsAuthenticated(true);
         if (redirectPath) {
             navigate(redirectPath);
         }
     };
 
-    const updateUser = (updates) => {
-        setUser((prev) => prev ? { ...prev, ...updates } : prev);
-    };
+    const updateUser = useCallback((updates) => {
+        setUser((prev) => {
+            if (!prev) return prev;
+
+            const nextUser = { ...prev, ...updates };
+            cacheUserProfile(nextUser);
+            return nextUser;
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!isAuthenticated || !user?.id) return;
+
+        let ignore = false;
+
+        const hydrateUserProfile = async () => {
+            try {
+                const response = await api.get('/users/me');
+                if (ignore) return;
+
+                setUser((prev) => {
+                    if (!prev) return prev;
+
+                    const nextUser = mergeProfileIntoUser(prev, response.data);
+                    cacheUserProfile(nextUser);
+                    return nextUser;
+                });
+            } catch {
+                // Profil fotoğrafı navbar için yardımcı veridir; hata ana auth akışını bozmamalı.
+            }
+        };
+
+        hydrateUserProfile();
+
+        return () => {
+            ignore = true;
+        };
+    }, [isAuthenticated, user?.id]);
 
     useEffect(() => {
         const handleAuthExpired = () => {

@@ -46,7 +46,8 @@ services:
       - Jwt__ExpireMinutes=${JWT_EXPIRE_MINUTES:-1440}
       - AllowedEmailDomain=${ALLOWED_EMAIL_DOMAIN:-@posta.pau.edu.tr}
       - EmailVerification__AutoVerify=${EMAIL_VERIFICATION_AUTO_VERIFY:-false}
-      - EmailVerification__CodeLifetimeSeconds=${EMAIL_VERIFICATION_CODE_LIFETIME_SECONDS:-120}
+      - EmailVerification__CodeLifetimeSeconds=${EMAIL_VERIFICATION_CODE_LIFETIME_SECONDS:-600}
+      - EmailVerification__ResendCooldownSeconds=${EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS:-120}
       - PasswordReset__CodeLifetimeSeconds=${PASSWORD_RESET_CODE_LIFETIME_SECONDS:-600}
       - Moderation__EnableAutomaticModeration=${MODERATION_ENABLE_AUTOMATIC_MODERATION:-false}
       - Seed__EnableDemoListings=${SEED_ENABLE_DEMO_LISTINGS:-false}

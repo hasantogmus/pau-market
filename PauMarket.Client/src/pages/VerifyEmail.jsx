@@ -8,6 +8,19 @@ import authService from '../services/authService';
 const labelClass = 'mb-2 block text-sm font-black text-slate-700';
 const inputClass = 'w-full rounded-2xl border border-slate-200/80 bg-white/90 px-12 py-4 text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/15 disabled:cursor-not-allowed disabled:opacity-60';
 const fieldIconClass = 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-cyan-600';
+const DEFAULT_CODE_LIFETIME_SECONDS = 600;
+const DEFAULT_RESEND_COOLDOWN_SECONDS = 120;
+
+const normalizePositiveSeconds = (value, fallback) => {
+    const numericValue = Number(value);
+    return Number.isFinite(numericValue) && numericValue > 0 ? numericValue : fallback;
+};
+
+const formatTimer = (secondsLeft) => {
+    const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const seconds = String(secondsLeft % 60).padStart(2, '0');
+    return `${minutes}:${seconds}`;
+};
 
 const VerifyEmail = () => {
     const location = useLocation();
@@ -26,31 +39,41 @@ const VerifyEmail = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isResending, setIsResending] = useState(false);
     const redirectAfterLogin = location.state?.fromRegistration ? '/onboarding' : '/';
-    const initialExpiresInSeconds = location.state?.expiresInSeconds || 120;
+    const initialExpiresInSeconds = normalizePositiveSeconds(
+        location.state?.expiresInSeconds,
+        DEFAULT_CODE_LIFETIME_SECONDS
+    );
+    const initialResendCooldownSeconds = Math.min(
+        normalizePositiveSeconds(location.state?.resendAvailableInSeconds, DEFAULT_RESEND_COOLDOWN_SECONDS),
+        initialExpiresInSeconds
+    );
+    const [codeLifetimeSeconds, setCodeLifetimeSeconds] = useState(initialExpiresInSeconds);
     const [timeLeft, setTimeLeft] = useState(initialExpiresInSeconds);
+    const [resendCooldownLeft, setResendCooldownLeft] = useState(initialResendCooldownSeconds);
 
     useEffect(() => {
-        if (timeLeft <= 0) {
+        if (timeLeft <= 0 && resendCooldownLeft <= 0) {
             return undefined;
         }
 
         const timer = window.setInterval(() => {
             setTimeLeft((previous) => (previous > 0 ? previous - 1 : 0));
+            setResendCooldownLeft((previous) => (previous > 0 ? previous - 1 : 0));
         }, 1000);
 
         return () => window.clearInterval(timer);
-    }, [timeLeft]);
+    }, [timeLeft, resendCooldownLeft]);
 
-    const formattedTimeLeft = useMemo(() => {
-        const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-        const seconds = String(timeLeft % 60).padStart(2, '0');
-        return `${minutes}:${seconds}`;
-    }, [timeLeft]);
+    const formattedTimeLeft = useMemo(() => formatTimer(timeLeft), [timeLeft]);
+    const formattedResendCooldownLeft = useMemo(
+        () => formatTimer(resendCooldownLeft),
+        [resendCooldownLeft]
+    );
 
     const timerProgress = useMemo(() => {
-        const totalSeconds = Math.max(initialExpiresInSeconds, 1);
+        const totalSeconds = Math.max(codeLifetimeSeconds, 1);
         return Math.max(0, Math.min(100, (timeLeft / totalSeconds) * 100));
-    }, [initialExpiresInSeconds, timeLeft]);
+    }, [codeLifetimeSeconds, timeLeft]);
 
     const handleVerify = async (e) => {
         e.preventDefault();
@@ -81,10 +104,10 @@ const VerifyEmail = () => {
     };
 
     const handleResend = async () => {
-        if (timeLeft > 0) {
+        if (resendCooldownLeft > 0) {
             setError(null);
             setSuccess(null);
-            setInfo(`Son gönderilen kod hâlâ geçerli. Filtreye takılmaması için ${formattedTimeLeft} sonra yeni kod isteyebilirsin.`);
+            setInfo(`Son gönderilen kod hâlâ geçerli. Filtreye takılmaması için ${formattedResendCooldownLeft} sonra yeni kod isteyebilirsin.`);
             return;
         }
 
@@ -100,8 +123,19 @@ const VerifyEmail = () => {
 
         try {
             const result = await authService.resendVerification(email);
+            const nextCodeLifetimeSeconds = normalizePositiveSeconds(
+                result.expiresInSeconds,
+                DEFAULT_CODE_LIFETIME_SECONDS
+            );
+            const nextResendCooldownSeconds = Math.min(
+                normalizePositiveSeconds(result.resendAvailableInSeconds, DEFAULT_RESEND_COOLDOWN_SECONDS),
+                nextCodeLifetimeSeconds
+            );
+
             setInfo(result.message);
-            setTimeLeft(result.expiresInSeconds || 120);
+            setCodeLifetimeSeconds(nextCodeLifetimeSeconds);
+            setTimeLeft(nextCodeLifetimeSeconds);
+            setResendCooldownLeft(nextResendCooldownSeconds);
         } catch (err) {
             setError(
                 err.response?.data?.error
@@ -217,7 +251,7 @@ const VerifyEmail = () => {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 disabled={isSubmitting || isResending}
-                                placeholder="ad.soyad@posta.pau.edu.tr"
+                                placeholder="Okul e-posta adresini gir"
                                 className={inputClass}
                                 required
                             />
@@ -264,7 +298,7 @@ const VerifyEmail = () => {
                 <button
                     type="button"
                     onClick={handleResend}
-                    disabled={isResending || timeLeft > 0}
+                    disabled={isResending || resendCooldownLeft > 0}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 font-black text-slate-700 transition-all hover:border-cyan-300 hover:bg-cyan-50 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                     {isResending ? (
@@ -272,10 +306,10 @@ const VerifyEmail = () => {
                             <Loader2 className="w-5 h-5 animate-spin" />
                             Yeni kod gönderiliyor...
                         </>
-                    ) : timeLeft > 0 ? (
+                    ) : resendCooldownLeft > 0 ? (
                         <>
                             <RotateCcw className="w-4 h-4" />
-                            Yeni kod için bekle: {formattedTimeLeft}
+                            Yeni kod için bekle: {formattedResendCooldownLeft}
                         </>
                     ) : (
                         <>

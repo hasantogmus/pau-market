@@ -543,9 +543,9 @@ const MyListings = () => {
                                     className="group bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                                 >
                                     <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]">
-                                        <div className="aspect-[4/3] md:aspect-auto bg-gray-100">
+                                        <div className="flex aspect-[4/3] items-center justify-center bg-white md:aspect-auto">
                                             {listing.imageUrl ? (
-                                                <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.01]" />
+                                                <img src={listing.imageUrl} alt={listing.title} className="block max-h-full max-w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.01]" />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">Görsel yok</div>
                                             )}
@@ -722,11 +722,11 @@ const MyListings = () => {
                                                 onDragOver={(event) => handleEditImageDragOver(event, image.id)}
                                                 onDragEnd={clearEditImageDrag}
                                                 onDrop={(event) => { event.preventDefault(); clearEditImageDrag(); }}
-                                                className={`relative w-28 h-28 flex-shrink-0 rounded-2xl overflow-hidden border-2 bg-white shadow-sm cursor-grab active:cursor-grabbing group transition-all ${
+                                                className={`relative flex w-28 h-28 flex-shrink-0 items-center justify-center rounded-2xl overflow-hidden border-2 bg-white shadow-sm cursor-grab active:cursor-grabbing group transition-all ${
                                                     draggedEditImageId === image.id ? 'opacity-60 scale-95 border-blue-300' : 'border-gray-200'
                                                 }`}
                                             >
-                                                <img src={image.preview} alt={`İlan fotoğrafı ${index + 1}`} draggable={false} className="w-full h-full object-cover pointer-events-none" />
+                                                <img src={image.preview} alt={`İlan fotoğrafı ${index + 1}`} draggable={false} className="block max-h-full max-w-full object-contain object-center pointer-events-none" />
                                                 <button
                                                     type="button"
                                                     onClick={() => handleRemoveEditImage(image.id)}
