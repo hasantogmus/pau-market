@@ -15,12 +15,15 @@ Genel amaçlı ikinci el platformlarındaki güven, coğrafi dağınıklık ve a
 
 ## Ekran Görüntüleri
 
-> Ekran görüntülerini `docs/screenshots/` dizinine aşağıdaki dosya adlarıyla eklediğinizde vitrin görselleri otomatik olarak burada görüntülenecektir.
+| Ana Sayfa & Kampüs Vitrini | En Yeni İlanlar & Filtreleme |
+| :---: | :---: |
+| ![Ana Sayfa](docs/screenshots/home.png) | ![En Yeni İlanlar ve Filtreleme](docs/screenshots/listings-feed.png) |
+| *PAÜ doğrulamalı kampüs pazarı hero alanı ve öne çıkan ilanlar* | *Kategori, ürün durumu ve fiyat aralığı filtreleri ile ilan akışı* |
 
-| Ana Sayfa & Kişiselleştirilmiş Vitrin | İlan Detay & Öneri Sistemi | Gerçek Zamanlı Mesajlaşma |
-| :---: | :---: | :---: |
-| ![Ana Sayfa](docs/screenshots/home.png) | ![İlan Detay & Öneri Sistemi](docs/screenshots/listing-detail-recommender.png) | ![Mesajlaşma](docs/screenshots/messages.png) |
-| *Arama, kategori filtreleme ve "Sana Özel Öneriler" bandı* | *Çoklu görsel galerisi, satıcı güven profili ve benzer/önerilen ilanlar* | *SignalR destekli anlık sohbet ve anlaşma isteği yönetimi* |
+| Akıllı Arama Deneyimi | Gerçek Zamanlı Mesajlaşma & Anlaşma |
+| :---: | :---: |
+| ![Akıllı Arama Sonuçları](docs/screenshots/smart-search.png) | ![Gerçek Zamanlı Mesajlaşma](docs/screenshots/messages.png) |
+| *Türkçe karakter ve yazım hatası toleranslı arama sonuçları* | *SignalR destekli canlı sohbet ve anlaşma isteği yönetimi* |
 
 ---
 
