@@ -15,15 +15,20 @@ Genel amaçlı ikinci el platformlarındaki güven, coğrafi dağınıklık ve a
 
 ## Ekran Görüntüleri
 
-| Ana Sayfa & Kampüs Vitrini | En Yeni İlanlar & Filtreleme |
+| Ana Sayfa & Kampüs Vitrini | Öneri Sistemi — Sana Özel Öneriler |
 | :---: | :---: |
-| ![Ana Sayfa](docs/screenshots/home.png) | ![En Yeni İlanlar ve Filtreleme](docs/screenshots/listings-feed.png) |
-| *PAÜ doğrulamalı kampüs pazarı hero alanı ve öne çıkan ilanlar* | *Kategori, ürün durumu ve fiyat aralığı filtreleri ile ilan akışı* |
+| ![Ana Sayfa](docs/screenshots/home.png) | ![Öneri Sistemi](docs/screenshots/recommendations.png) |
+| *PAÜ doğrulamalı kampüs pazarı hero alanı ve öne çıkan ilanlar* | *Açıklanabilir öneri nedenleriyle kişiselleştirilmiş hibrit vitrin* |
 
-| Akıllı Arama Deneyimi | Gerçek Zamanlı Mesajlaşma & Anlaşma |
+| En Yeni İlanlar & Filtreleme | Akıllı Arama Deneyimi |
 | :---: | :---: |
-| ![Akıllı Arama Sonuçları](docs/screenshots/smart-search.png) | ![Gerçek Zamanlı Mesajlaşma](docs/screenshots/messages.png) |
-| *Türkçe karakter ve yazım hatası toleranslı arama sonuçları* | *SignalR destekli canlı sohbet ve anlaşma isteği yönetimi* |
+| ![En Yeni İlanlar ve Filtreleme](docs/screenshots/listings-feed.png) | ![Akıllı Arama Sonuçları](docs/screenshots/smart-search.png) |
+| *Kategori, ürün durumu ve fiyat aralığı filtreleri ile ilan akışı* | *Türkçe karakter ve yazım hatası toleranslı arama sonuçları* |
+
+### Gerçek Zamanlı Mesajlaşma & Anlaşma Yönetimi
+
+![Gerçek Zamanlı Mesajlaşma](docs/screenshots/messages.png)
+*SignalR destekli canlı sohbet, anlaşma isteği durumu ve güvenli kampüs buluşması hatırlatıcıları*
 
 ---
 
